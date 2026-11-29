@@ -4,7 +4,7 @@
 Devdial is a terminal HUD which works locally, syncing with hackatime and has a pomodoro feature. Using devdial, you can set custom pomodoro timers and daily goals. There is a table that provides information about your last 5 pomodoros. 
 
 
-![image](images/demo.png)
+![image](goimages/demo.png)
 
 ## Features
 - Live Hackatime Sync
@@ -25,6 +25,16 @@ Devdial is a terminal HUD which works locally, syncing with hackatime and has a 
 
 **Prerequisites:** Python 3.11+ and Hackatime connected to your code editor.
 
+
+### Option 1: Quick Install (Recommended):
+1. Download `.whl` file from the [latest release](https://www.github.com/jalaj04/devdial/releases/latest)
+2. Install and run:
+```bash
+pip install devdial-0.1.0-py3-none-any.whl
+devdial
+```
+
+### Option 2: Install from Source
 1. Clone the repository and open the directory in terminal
 2. Create a virtual environment and activate it
 ```bash
