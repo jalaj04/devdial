@@ -1,4 +1,9 @@
 __pychache__/
 .venv/
+venv/
+venv
 *.db
 .DS_Store
+build/
+__pychache__
+devdial.egg-info/

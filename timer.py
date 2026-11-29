@@ -42,10 +42,12 @@ def sync_active_sessions():
         session_id, _, target_seconds, _, start_hackatime_seconds, session_status, _ = session
 
     progress = calculate_progress(today_seconds, start_hackatime_seconds, target_seconds, daily_goal)
-
+    just_completed=False
     if session_status == "running":
         if progress["is_completed"]:
             new_status = "completed"
+            just_completed = True
+
         else:
             new_status = "running"
         db.update_session(session_id, progress["verified_seconds"], new_status)
@@ -54,7 +56,8 @@ def sync_active_sessions():
         "today_seconds": int(today_seconds),
         "target_seconds": target_seconds,
         "daily_goal": daily_goal,
-        "status": new_status if session_status == "running" else session_status
+        "status": new_status if session_status == "running" else session_status,
+        "just_completed": just_completed
     })
 
     return progress

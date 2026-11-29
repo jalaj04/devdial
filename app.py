@@ -120,7 +120,7 @@ class DevDialApp(App):
             handle_start,
         )
 
-
+    
     def refresh_stat(self):
         data = timer.sync_active_sessions()
         if data.get("offline"):
@@ -129,6 +129,9 @@ class DevDialApp(App):
             return connection
         else:
             connection = True
+        if data.get("just_completed"):
+            self.bell()
+            self.notify("Pomodoro complete! Time for a break. ", title="Session", timeout=10)
         pomo_bar = self.query_one("#pomo-bar", ProgressBar)
         goal_bar = self.query_one("#goal-bar", ProgressBar)
         if "active_session" in data:
@@ -178,7 +181,7 @@ class DevDialApp(App):
         table = self.query_one("#history-table", DataTable)
         table.add_columns("Tag", "Target", "Verified", "Status")
         self.refresh_stat()
-        self.set_interval(30, self.refresh_stat)
+        self.set_interval(10, self.refresh_stat)
 
     def refresh_history(self):
         table = self.query_one("#history-table", DataTable)
@@ -193,7 +196,7 @@ class DevDialApp(App):
             )
 
 def main():
-    DevDialApp.run()
+    DevDialApp().run()
 
 if __name__ == "__main__":
    main()

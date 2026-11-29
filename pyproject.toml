@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "devdial"
+version = "0.1.0"
+description = "Terminal HUD for tracking Hackatime sessions and Pomodoros"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx",
+    "textual",
+]
+
+[project.scripts]
+devdial = "app:main"
+
+[tool.setuptools]
+package-dir = {"" = "."}
+py-modules = ["app", "db", "hackatime", "timer"]
