@@ -15,6 +15,7 @@ def init_db():
 
 def start_session(tag, target_seconds, start_hackatime_seconds):
     conn = sqlite3.connect(DB_PATH)
+    conn.execute("UPDATE sessions SET status = 'cancelled' WHERE status IN ('running', 'paused')")
     cur = conn.execute("INSERT INTO sessions (tag, target_seconds, verified_seconds" \
     ", start_hackatime_seconds, status, started_at) VALUES (?, ?, ?, ?, ?, ?)", 
     (tag, target_seconds, 0, start_hackatime_seconds, "running", datetime.now().isoformat()))
@@ -51,6 +52,14 @@ def get_setting(key):
         return row[0]
     else:
         return None
+
+def get_recent_session(limit=5):
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM sessions ORDER BY id DESC LIMIT ?", (limit,))
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
 
 if __name__ == "__main__":
     init_db()

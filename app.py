@@ -1,5 +1,5 @@
 from textual.app import App, ComposeResult
-from textual.widgets import Header, Footer, Static, ProgressBar, Label, Input
+from textual.widgets import Header, Footer, Static, ProgressBar, Label, Input, DataTable
 from textual.containers import Vertical
 import db
 import timer # type: ignore
@@ -64,6 +64,11 @@ class DevDialApp(App):
     ProgressBar{
         margin: 0 2 1 2;
     }
+
+    DataTable{
+        margin: 0 2 1 2;
+        height: auto;
+    }
     """
 
     BINDINGS = [("q", "quit", "Quit"),
@@ -79,6 +84,7 @@ class DevDialApp(App):
         yield ProgressBar(id = "pomo-bar", show_eta=False)
         yield Label("Daily Goal Progress", classes="bar-label")
         yield ProgressBar(id = "goal-bar", show_eta=False)
+        yield DataTable(id = "history-table")
         yield Footer()
 
     def action_set_goal(self):
@@ -119,7 +125,10 @@ class DevDialApp(App):
         data = timer.sync_active_sessions()
         if data.get("offline"):
             self.notify("Offline —– retrying in 30 secs", severity="warning")
-            return
+            connection = False
+            return connection
+        else:
+            connection = True
         pomo_bar = self.query_one("#pomo-bar", ProgressBar)
         goal_bar = self.query_one("#goal-bar", ProgressBar)
         if "active_session" in data:
@@ -139,6 +148,8 @@ class DevDialApp(App):
             goal_bar.update(total=data["daily_goal"], progress=int(data["today_seconds"]))
 
         self.query_one("#status", Static).update(text)
+        self.refresh_history()
+        return connection
 
 
     def action_refresh(self):
@@ -164,9 +175,25 @@ class DevDialApp(App):
 
     def on_mount(self):
         db.init_db()
+        table = self.query_one("#history-table", DataTable)
+        table.add_columns("Tag", "Target", "Verified", "Status")
         self.refresh_stat()
         self.set_interval(30, self.refresh_stat)
 
+    def refresh_history(self):
+        table = self.query_one("#history-table", DataTable)
+        table.clear()
+        for row in db.get_recent_session(5):
+            _, tag, target_sec, verified_sec, _, status, _ = row
+            table.add_row(
+                tag,
+                timer.format_duration(target_sec),
+                timer.format_duration(verified_sec),
+                status.upper()
+            )
+
+def main():
+    DevDialApp.run()
 
 if __name__ == "__main__":
-    DevDialApp().run()
+   main()
