@@ -30,20 +30,30 @@ def sync_active_sessions():
         daily_goal = 36000
     session = db.get_active_session()
     if session == None:
-        return {"today_seconds": today_seconds, 
-                "remaining_goal": max(0, daily_goal - int(today_seconds)),
-                "active_session": None}
+        return {
+                    "daily_goal": daily_goal,
+                    "today_seconds": today_seconds, 
+                    "remaining_goal": max(0, daily_goal - int(today_seconds)),
+                    "active_session": None
+                }
     else:
-        session_id, tag, target_seconds, verified_seconds, start_hackatime_seconds, session_status, started_at = session
+        session_id, _, target_seconds, _, start_hackatime_seconds, session_status, _ = session
 
     progress = calculate_progress(today_seconds, start_hackatime_seconds, target_seconds, daily_goal)
 
     if session_status == "running":
-        if progress["is_completed"] == "completed":
+        if progress["is_completed"]:
             new_status = "completed"
         else:
             new_status = "running"
         db.update_session(session_id, progress["verified_seconds"], new_status)
+
+    progress.update({
+        "today_seconds": int(today_seconds),
+        "target_seconds": target_seconds,
+        "daily_goal": daily_goal,
+        "status": new_status if session_status == "running" else session_status
+    })
 
     return progress
 
