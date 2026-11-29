@@ -101,6 +101,9 @@ class DevDialApp(App):
                 return
             target_seconds = int(minutes*60)
             data = hackatime.get_today_status(hackatime.api_key, hackatime.url)
+            if data is None:
+                self.notify("Cannot start session while offline.", severity="warning")
+                return
             today_second = data["total_seconds"]
             db.start_session("devdial", target_seconds, int(today_second))
             self.notify(f"Started {minutes}m session")
@@ -114,6 +117,9 @@ class DevDialApp(App):
 
     def refresh_stat(self):
         data = timer.sync_active_sessions()
+        if data.get("offline"):
+            self.notify("Offline —– retrying in 30 secs", severity="warning")
+            return
         pomo_bar = self.query_one("#pomo-bar", ProgressBar)
         goal_bar = self.query_one("#goal-bar", ProgressBar)
         if "active_session" in data:
@@ -136,8 +142,8 @@ class DevDialApp(App):
 
 
     def action_refresh(self):
-        self.refresh_stat()
-        self.notify("Synced with hackatime.")
+        if self.refresh_stat():
+            self.notify("Synced with hackatime.")
 
     def action_toggle_pause(self):
         session = db.get_active_session()

@@ -22,6 +22,8 @@ def calculate_progress(today_seconds, start_hackatime_seconds, target_seconds, d
 
 def sync_active_sessions():
     status = hackatime.get_today_status(hackatime.api_key, hackatime.url)
+    if status is None:
+        return {"offline": True}
     today_seconds = status["total_seconds"]
     goal_str = db.get_setting("daily_target_goal")
     if goal_str:

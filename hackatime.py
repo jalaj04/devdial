@@ -11,12 +11,16 @@ api_key = config["settings"]["api_key"]
 
 def get_today_status(api_key, address):
     headers = {"Authorization": f"Bearer {api_key}"}
-
-    r = httpx.get(address, headers=headers, timeout=10.0)
-    r.raise_for_status()
-    data = r.json()
-    d = {"text": data["data"]["grand_total"]["text"], "total_seconds": data["data"]["grand_total"]["total_seconds"]}
-    return d
+    try:
+        r = httpx.get(address, headers=headers, timeout=10.0)
+        r.raise_for_status()
+        data = r.json()
+        d = {"text": data["data"]["grand_total"]["text"], "total_seconds": data["data"]["grand_total"]["total_seconds"]}
+        return d
+    except (httpx.RequestError, httpx.HTTPStatusError):
+        return None
+        
+    
 
 if __name__ == "__main__":
     print(get_today_status(api_key, url))
