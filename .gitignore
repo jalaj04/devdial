@@ -5,5 +5,5 @@ venv
 *.db
 .DS_Store
 build/
-__pychache__
+__pychache__/
 devdial.egg-info/
