@@ -4,7 +4,7 @@
 Devdial is a terminal HUD which works locally, syncing with hackatime and has a pomodoro feature. Using devdial, you can set custom pomodoro timers and daily goals. There is a table that provides information about your last 5 pomodoros. 
 
 
-![image](goimages/demo.png)
+![image](images/demo.png)
 
 ## Features
 - Live Hackatime Sync
