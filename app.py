@@ -1,8 +1,53 @@
 from textual.app import App, ComposeResult
-from textual.widgets import Header, Footer, Static, ProgressBar, Label
+from textual.widgets import Header, Footer, Static, ProgressBar, Label, Input
+from textual.containers import Vertical
 import db
-import timer
+import timer # type: ignore
 import hackatime
+from textual.screen import ModalScreen
+
+
+class NumberInputModal(ModalScreen):
+    BINDINGS = [('escape', 'cancel', 'Cancel')]
+
+    CSS = '''
+    NumberInputModal {
+        align: center middle;
+    }
+
+    #dialog {
+        width: 40;
+        height: auto;
+        border: thick $primary;
+        background: $surface;
+        padding: 1 2;
+    }
+'''
+
+    def __init__(self, prompt: str, placeholder: str):
+        super().__init__()
+        self.prompt = prompt
+        self.placeholder = placeholder
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id = "dialog"):
+            yield Label(self.prompt)
+            yield Input(placeholder=self.placeholder)
+
+    def _on_input_submitted(self, event: Input.Submitted):
+        try: 
+            value = float(event.value.strip())
+            if value <= 0:
+                raise ValueError
+            self.dismiss(value)
+        except ValueError:
+            self.notify("Please enter a valid number greater than 0", severity="error")
+
+    def action_cancel(self):
+        self.dismiss(None)
+        
+
+
 
 class DevDialApp(App):
 
@@ -22,8 +67,9 @@ class DevDialApp(App):
     """
 
     BINDINGS = [("q", "quit", "Quit"),
-                ("s", "start_session", "Start 50m"),
+                ("s", "start_session", "Start new session"),
                 ("p", "toggle_pause", "Toggle/Pause"),
+                ("g", "set_goal", "Set Goal"),
                 ("r", "refresh", "Refresh")]
 
     def compose(self) -> ComposeResult:
@@ -34,6 +80,36 @@ class DevDialApp(App):
         yield Label("Daily Goal Progress", classes="bar-label")
         yield ProgressBar(id = "goal-bar", show_eta=False)
         yield Footer()
+
+    def action_set_goal(self):
+        def handle_goal(hours):
+            if hours is None:
+                return
+            seconds = int(hours*3600)
+            db.set_setting("daily_target_goal", str(seconds))
+            self.notify(f"Daily goal set to {hours}h")
+            self.refresh_stat()
+
+        self.push_screen(
+            NumberInputModal("Daily Goal (hours):", "eg. 3 or 2.5"),
+            handle_goal,
+        )
+
+    def action_start_session(self):
+        def handle_start(minutes):
+            if minutes is None:
+                return
+            target_seconds = int(minutes*60)
+            data = hackatime.get_today_status(hackatime.api_key, hackatime.url)
+            today_second = data["total_seconds"]
+            db.start_session("devdial", target_seconds, int(today_second))
+            self.notify(f"Started {minutes}m session")
+            self.refresh_stat()
+
+        self.push_screen(
+            NumberInputModal("Pomodoro Duration Minutes:", "eg. 25 or 50"),
+            handle_start,
+        )
 
 
     def refresh_stat(self):
@@ -62,13 +138,6 @@ class DevDialApp(App):
     def action_refresh(self):
         self.refresh_stat()
         self.notify("Synced with hackatime.")
-
-    def action_start_session(self):
-        data = hackatime.get_today_status(hackatime.api_key, hackatime.url)
-        today_seconds = data["total_seconds"]
-        db.start_session("devdial", 3000, int(today_seconds))
-        self.refresh_stat()
-        self.notify("Started new 50 min session.")
 
     def action_toggle_pause(self):
         session = db.get_active_session()
